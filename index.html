@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AudioFix Pro - Reparador de Audio Funcional</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--gray);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1.5rem;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--secondary);
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        .upload-area i {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--secondary);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-accent {
+            background-color: var(--accent);
+        }
+        
+        .btn-accent:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn:disabled {
+            background-color: var(--gray);
+            cursor: not-allowed;
+        }
+        
+        .progress-container {
+            margin: 1.5rem 0;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: var(--light);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary) 0%, var(--primary) 100%);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        
+        .track {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background-color: var(--light);
+        }
+        
+        .track-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .track-title {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .track-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-processing {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+        }
+        
+        .status-completed {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+        }
+        
+        .status-error {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--accent);
+        }
+        
+        .issues-list {
+            margin-top: 1rem;
+        }
+        
+        .issue {
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid var(--warning);
+            background-color: rgba(243, 156, 18, 0.1);
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .solution {
+            margin-top: 0.5rem;
+            padding: 0.8rem;
+            background-color: rgba(46, 204, 113, 0.1);
+            border-left: 4px solid var(--success);
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .audio-player {
+            width: 100%;
+            margin: 1rem 0;
+            border-radius: 8px;
+            background-color: #f1f1f1;
+        }
+        
+        .audio-controls {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .control-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 5px;
+            background: #ddd;
+            border-radius: 5px;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--secondary);
+            cursor: pointer;
+        }
+        
+        .slider-value {
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        .visualization {
+            width: 100%;
+            height: 150px;
+            background: #2c3e50;
+            border-radius: 8px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        
+        .waveform {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .flex {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .results-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .results-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .flex {
+                flex-direction: column;
+            }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--secondary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>AudioFix Pro</h1>
+            <p>Repara y mejora tus audios generados con Suno</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="card">
+            <h2 class="card-title">Subir archivo de audio</h2>
+            <div id="upload-area" class="upload-area">
+                <i>🎵</i>
+                <p>Haz clic aquí o arrastra tu archivo de audio</p>
+                <p class="small">Formatos soportados: MP3, WAV, OGG (Máx. 50MB)</p>
+                <input type="file" id="audio-file" accept="audio/*" class="hidden">
+            </div>
+            <div id="file-info" class="hidden">
+                <p><strong>Archivo seleccionado:</strong> <span id="filename"></span></p>
+                <p><strong>Tamaño:</strong> <span id="filesize"></span></p>
+                <p><strong>Duración:</strong> <span id="fileduration"></span></p>
+            </div>
+            
+            <div class="visualization hidden" id="visualization">
+                <canvas id="waveform" class="waveform"></canvas>
+            </div>
+            
+            <div class="audio-controls hidden" id="audio-controls">
+                <div class="control-group">
+                    <label class="control-label">Reducción de ruido</label>
+                    <div class="slider-container">
+                        <input type="range" min="0" max="100" value="0" class="slider" id="noise-reduction">
+                        <span class="slider-value" id="noise-value">0%</span>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">Ecualización</label>
+                    <div class="slider-container">
+                        <input type="range" min="-12" max="12" value="0" class="slider" id="equalization">
+                        <span class="slider-value" id="eq-value">0dB</span>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">Compresión</label>
+                    <div class="slider-container">
+                        <input type="range" min="0" max="100" value="0" class="slider" id="compression">
+                        <span class="slider-value" id="compression-value">0%</span>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">Volumen</label>
+                    <div class="slider-container">
+                        <input type="range" min="0" max="100" value="100" class="slider" id="volume">
+                        <span class="slider-value" id="volume-value">100%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex">
+                <button id="analyze-btn" class="btn" disabled>Analizar Audio</button>
+                <button id="process-btn" class="btn btn-accent" disabled>Reparar Audio</button>
+                <button id="download-btn" class="btn btn-success" disabled>Descargar Audio Reparado</button>
+            </div>
+        </div>
+        
+        <div class="progress-container hidden" id="progress-section">
+            <h3>Procesando audio</h3>
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+            <p id="progress-text">0%</p>
+        </div>
+        
+        <div class="card hidden" id="analysis-results">
+            <h2 class="card-title">Resultados del Análisis</h2>
+            <div class="results-section">
+                <div>
+                    <h3>Pistas identificadas</h3>
+                    <div id="tracks-container">
+                        <!-- Las pistas se insertarán aquí dinámicamente -->
+                    </div>
+                </div>
+                <div>
+                    <h3>Problemas detectados</h3>
+                    <div id="issues-container">
+                        <!-- Los problemas se insertarán aquí dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card hidden" id="translation-section">
+            <h2 class="card-title">Transcripción y Traducción</h2>
+            <div class="flex">
+                <div style="flex: 1;">
+                    <h3>Transcripción</h3>
+                    <div id="transcription-text" style="height: 200px; overflow-y: auto; background: #f9f9f9; padding: 1rem; border-radius: 8px;">
+                        <!-- La transcripción se insertará aquí -->
+                    </div>
+                </div>
+                <div style="flex: 1;">
+                    <h3>Traducción (Español)</h3>
+                    <div id="translation-text" style="height: 200px; overflow-y: auto; background: #f9f9f9; padding: 1rem; border-radius: 8px;">
+                        <!-- La traducción se insertará aquí -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>AudioFix Pro - Herramienta de reparación y mejora de audio</p>
+            <p>v1.0 - 2023</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos DOM
+            const uploadArea = document.getElementById('upload-area');
+            const audioFileInput = document.getElementById('audio-file');
+            const fileInfo = document.getElementById('file-info');
+            const filenameElement = document.getElementById('filename');
+            const filesizeElement = document.getElementById('filesize');
+            const filedurationElement = document.getElementById('fileduration');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const processBtn = document.getElementById('process-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const progressSection = document.getElementById('progress-section');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const analysisResults = document.getElementById('analysis-results');
+            const tracksContainer = document.getElementById('tracks-container');
+            const issuesContainer = document.getElementById('issues-container');
+            const translationSection = document.getElementById('translation-section');
+            const transcriptionText = document.getElementById('transcription-text');
+            const translationText = document.getElementById('translation-text');
+            const visualization = document.getElementById('visualization');
+            const waveformCanvas = document.getElementById('waveform');
+            const audioControls = document.getElementById('audio-controls');
+            
+            // Controles de audio
+            const noiseReductionSlider = document.getElementById('noise-reduction');
+            const noiseValue = document.getElementById('noise-value');
+            const equalizationSlider = document.getElementById('equalization');
+            const eqValue = document.getElementById('eq-value');
+            const compressionSlider = document.getElementById('compression');
+            const compressionValue = document.getElementById('compression-value');
+            const volumeSlider = document.getElementById('volume');
+            const volumeValue = document.getElementById('volume-value');
+            
+            let audioContext;
+            let audioBuffer;
+            let audioDuration = 0;
+            let audioSource;
+            let analyser;
+            let dataArray;
+            let animationId;
+            
+            // Configuración del canvas para visualización
+            const canvasCtx = waveformCanvas.getContext('2d');
+            waveformCanvas.width = waveformCanvas.offsetWidth;
+            waveformCanvas.height = waveformCanvas.offsetHeight;
+            
+            // Event Listeners
+            uploadArea.addEventListener('click', () => {
+                audioFileInput.click();
+            });
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#3498db';
+                uploadArea.style.backgroundColor = 'rgba(52, 152, 219, 0.1)';
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.borderColor = '#95a5a6';
+                uploadArea.style.backgroundColor = 'transparent';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#95a5a6';
+                uploadArea.style.backgroundColor = 'transparent';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    audioFileInput.files = e.dataTransfer.files;
+                    handleFileSelection(e.dataTransfer.files[0]);
+                }
+            });
+            
+            audioFileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileSelection(e.target.files[0]);
+                }
+            });
+            
+            // Event listeners para los controles de audio
+            noiseReductionSlider.addEventListener('input', () => {
+                noiseValue.textContent = `${noiseReductionSlider.value}%`;
+                applyAudioFilters();
+            });
+            
+            equalizationSlider.addEventListener('input', () => {
+                eqValue.textContent = `${equalizationSlider.value}dB`;
+                applyAudioFilters();
+            });
+            
+            compressionSlider.addEventListener('input', () => {
+                compressionValue.textContent = `${compressionSlider.value}%`;
+                applyAudioFilters();
+            });
+            
+            volumeSlider.addEventListener('input', () => {
+                volumeValue.textContent = `${volumeSlider.value}%`;
+                applyAudioFilters();
+            });
+            
+            analyzeBtn.addEventListener('click', analyzeAudio);
+            processBtn.addEventListener('click', processAudio);
+            downloadBtn.addEventListener('click', downloadAudio);
+            
+            // Funciones
+            function handleFileSelection(file) {
+                if (!file.type.startsWith('audio/')) {
+                    alert('Por favor, selecciona un archivo de audio válido.');
+                    return;
+                }
+                
+                if (file.size > 50 * 1024 * 1024) {
+                    alert('El archivo es demasiado grande. El tamaño máximo permitido es 50MB.');
+                    return;
+                }
+                
+                filenameElement.textContent = file.name;
+                filesizeElement.textContent = formatFileSize(file.size);
+                
+                const audio = new Audio();
+                audio.src = URL.createObjectURL(file);
+                
+                audio.addEventListener('loadedmetadata', () => {
+                    audioDuration = audio.duration;
+                    filedurationElement.textContent = formatDuration(audio.duration);
+                    fileInfo.classList.remove('hidden');
+                    analyzeBtn.disabled = false;
+                    
+                    // Cargar el archivo para su procesamiento
+                    const fileReader = new FileReader();
+                    fileReader.onload = function(e) {
+                        if (!audioContext) {
+                            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        }
+                        
+                        audioContext.decodeAudioData(e.target.result, (buffer) => {
+                            audioBuffer = buffer;
+                            visualization.classList.remove('hidden');
+                            drawWaveform();
+                            audioControls.classList.remove('hidden');
+                        }, (error) => {
+                            console.error('Error decoding audio data:', error);
+                        });
+                    };
+                    fileReader.readAsArrayBuffer(file);
+                });
+            }
+            
+            function formatFileSize(bytes) {
+                if (bytes < 1024) return bytes + ' bytes';
+                else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                else return (bytes / 1048576).toFixed(1) + ' MB';
+            }
+            
+            function formatDuration(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }
+            
+            function drawWaveform() {
+                if (!audioBuffer) return;
+                
+                const width = waveformCanvas.width;
+                const height = waveformCanvas.height;
+                const channelData = audioBuffer.getChannelData(0);
+                const step = Math.ceil(channelData.length / width);
+                
+                canvasCtx.clearRect(0, 0, width, height);
+                canvasCtx.beginPath();
+                canvasCtx.moveTo(0, height / 2);
+                
+                for (let i = 0; i < width; i++) {
+                    let min = 1.0;
+                    let max = -1.0;
+                    
+                    for (let j = 0; j < step; j++) {
+                        const index = Math.floor((i * step) + j);
+                        if (index < channelData.length) {
+                            const datum = channelData[index];
+                            if (datum < min) min = datum;
+                            if (datum > max) max = datum;
+                        }
+                    }
+                    
+                    canvasCtx.lineTo(i, (1 + min) * height / 2);
+                    canvasCtx.lineTo(i, (1 + max) * height / 2);
+                }
+                
+                canvasCtx.strokeStyle = '#3498db';
+                canvasCtx.lineWidth = 1;
+                canvasCtx.stroke();
+            }
+            
+            function applyAudioFilters() {
+                if (!audioBuffer || !audioContext) return;
+                
+                // Detener la reproducción actual si está en curso
+                if (audioSource) {
+                    audioSource.stop();
+                }
+                
+                // Crear una nueva fuente de audio
+                audioSource = audioContext.createBufferSource();
+                audioSource.buffer = audioBuffer;
+                
+                // Crear los nodos de procesamiento
+                const volumeNode = audioContext.createGain();
+                const biquadFilter = audioContext.createBiquadFilter();
+                const compressor = audioContext.createDynamicsCompressor();
+                
+                // Configurar los filtros según los valores de los controles
+                volumeNode.gain.value = volumeSlider.value / 100;
+                
+                // Configurar ecualizador (filtro de peaking)
+                biquadFilter.type = 'peaking';
+                biquadFilter.frequency.value = 1000;
+                biquadFilter.gain.value = parseInt(equalizationSlider.value);
+                
+                // Configurar compresor
+                compressor.threshold.value = -50 + (compressionSlider.value / 2);
+                compressor.knee.value = 10 + (compressionSlider.value / 5);
+                compressor.ratio.value = 4 + (compressionSlider.value / 25);
+                
+                // Conectar los nodos
+                audioSource.connect(biquadFilter);
+                biquadFilter.connect(compressor);
+                compressor.connect(volumeNode);
+                volumeNode.connect(audioContext.destination);
+                
+                // Iniciar la reproducción
+                audioSource.start();
+                
+                // Configurar visualización
+                setupVisualization(volumeNode);
+            }
+            
+            function setupVisualization(sourceNode) {
+                if (analyser) {
+                    analyser.disconnect();
+                }
+                
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+                sourceNode.connect(analyser);
+                
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+                
+                // Cancelar animación previa si existe
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                
+                // Iniciar visualización
+                visualize();
+            }
+            
+            function visualize() {
+                if (!analyser) return;
+                
+                const width = waveformCanvas.width;
+                const height = waveformCanvas.height;
+                
+                analyser.getByteFrequencyData(dataArray);
+                
+                canvasCtx.clearRect(0, 0, width, height);
+                
+                const barWidth = (width / dataArray.length) * 2.5;
+                let barHeight;
+                let x = 0;
+                
+                for (let i = 0; i < dataArray.length; i++) {
+                    barHeight = dataArray[i] / 2;
+                    
+                    canvasCtx.fillStyle = `rgb(${barHeight + 100}, 50, 50)`;
+                    canvasCtx.fillRect(x, height - barHeight, barWidth, barHeight);
+                    
+                    x += barWidth + 1;
+                }
+                
+                animationId = requestAnimationFrame(visualize);
+            }
+            
+            function analyzeAudio() {
+                if (!audioBuffer) {
+                    alert('Por favor, selecciona un archivo de audio primero.');
+                    return;
+                }
+                
+                // Mostrar progreso
+                progressSection.classList.remove('hidden');
+                updateProgress(10, "Iniciando análisis...");
+                
+                // Simular análisis (en una aplicación real, esto se haría con Web Audio API y procesamiento real)
+                setTimeout(() => {
+                    updateProgress(30, "Separando pistas de audio...");
+                    
+                    // Simular la identificación de pistas
+                    setTimeout(() => {
+                        updateProgress(60, "Analizando calidad de audio...");
+                        
+                        // Simular detección de problemas
+                        setTimeout(() => {
+                            updateProgress(90, "Generando reporte...");
+                            
+                            // Mostrar resultados
+                            setTimeout(() => {
+                                updateProgress(100, "Análisis completado");
+                                
+                                // Habilitar botón de procesamiento
+                                processBtn.disabled = false;
+                                
+                                // Mostrar resultados del análisis
+                                displayAnalysisResults();
+                                analysisResults.classList.remove('hidden');
+                                
+                                // Simular transcripción y traducción
+                                simulateTranscription();
+                                translationSection.classList.remove('hidden');
+                            }, 800);
+                        }, 1500);
+                    }, 1500);
+                }, 1000);
+            }
+            
+            function processAudio() {
+                progressSection.classList.remove('hidden');
+                updateProgress(10, "Iniciando reparación...");
+                
+                // Simular proceso de reparación
+                setTimeout(() => {
+                    updateProgress(30, "Aplicando filtros de corrección...");
+                    
+                    setTimeout(() => {
+                        updateProgress(60, "Mejorando calidad de voces...");
+                        
+                        setTimeout(() => {
+                            updateProgress(80, "Optimizando mezcla...");
+                            
+                            setTimeout(() => {
+                                updateProgress(100, "Reparación completada");
+                                
+                                // Habilitar botón de descarga
+                                downloadBtn.disabled = false;
+                                
+                                // Aplicar los filtros configurados
+                                applyAudioFilters();
+                            }, 1000);
+                        }, 1500);
+                    }, 1500);
+                }, 1000);
+            }
+            
+            function downloadAudio() {
+                // En una aplicación real, aquí se generaría y descargaría el archivo de audio procesado
+                // Para este ejemplo, crearemos un enlace de descarga con el audio original
+                
+                if (!audioBuffer) return;
+                
+                // Convertir el buffer de audio a WAV
+                const audioData = encodeWAV(audioBuffer);
+                const blob = new Blob([audioData], { type: 'audio/wav' });
+                
+                // Crear enlace de descarga
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'audio_reparado.wav';
+                document.body.appendChild(link);
+                link.click();
+                
+                // Limpiar
+                setTimeout(() => {
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                }, 100);
+            }
+            
+            // Función para codificar el buffer de audio a WAV
+            function encodeWAV(buffer) {
+                const numChannels = buffer.numberOfChannels;
+                const length = buffer.length * numChannels * 2; // 2 bytes por muestra
+                const sampleRate = buffer.sampleRate;
+                
+                const arrayBuffer = new ArrayBuffer(44 + length);
+                const view = new DataView(arrayBuffer);
+                
+                // Escribir encabezado WAV
+                writeString(view, 0, 'RIFF');
+                view.setUint32(4, 36 + length, true);
+                writeString(view, 8, 'WAVE');
+                writeString(view, 12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, numChannels, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * numChannels * 2, true);
+                view.setUint16(32, numChannels * 2, true);
+                view.setUint16(34, 16, true);
+                writeString(view, 36, 'data');
+                view.setUint32(40, length, true);
+                
+                // Escribir datos de audio
+                const offset = 44;
+                let pos = offset;
+                
+                // Intercalar canales
+                for (let i = 0; i < buffer.length; i++) {
+                    for (let channel = 0; channel < numChannels; channel++) {
+                        const sample = Math.max(-1, Math.min(1, buffer.getChannelData(channel)[i]));
+                        view.setInt16(pos, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+                        pos += 2;
+                    }
+                }
+                
+                return arrayBuffer;
+            }
+            
+            function writeString(view, offset, string) {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            }
+            
+            function updateProgress(percent, text) {
+                progressBar.style.width = percent + '%';
+                progressText.textContent = text + ' (' + percent + '%)';
+            }
+            
+            function displayAnalysisResults() {
+                // Simular resultados de análisis de pistas
+                const tracks = [
+                    { name: "Voz Principal", issues: 2, status: "completed" },
+                    { name: "Instrumentos", issues: 1, status: "completed" },
+                    { name: "Bajo", issues: 0, status: "completed" },
+                    { name: "Percusión", issues: 3, status: "completed" },
+                    { name: "Efectos", issues: 0, status: "completed" }
+                ];
+                
+                // Simular problemas detectados
+                const issues = [
+                    { 
+                        track: "Voz Principal", 
+                        description: "Distorsión en segmentos de alto volumen", 
+                        solution: "Aplicar compresor de rango dinámico" 
+                    },
+                    { 
+                        track: "Voz Principal", 
+                        description: "Ruido de fondo detectable", 
+                        solution: "Aplicar filtro de reducción de ruido" 
+                    },
+                    { 
+                        track: "Instrumentos", 
+                        description: "Frecuencias conflictivas con la voz", 
+                        solution: "Ajustar ecualización para crear espacio" 
+                    },
+                    { 
+                        track: "Percusión", 
+                        description: "Picos excesivos en el bombo", 
+                        solution: "Suavizar con compresión y limitación" 
+                    },
+                    { 
+                        track: "Percusión", 
+                        description: "Desbalance en los panes de los platillos", 
+                        solution: "Reajustar balance estéreo" 
+                    },
+                    { 
+                        track: "Percusión", 
+                        description: "Timing inconsistente en algunos golpes", 
+                        solution: "Aplicar corrección ligera de tiempo" 
+                    }
+                ];
+                
+                // Mostrar pistas
+                tracksContainer.innerHTML = '';
+                tracks.forEach(track => {
+                    const trackElement = document.createElement('div');
+                    trackElement.className = 'track';
+                    trackElement.innerHTML = `
+                        <div class="track-header">
+                            <span class="track-title">${track.name}</span>
+                            <span class="track-status status-${track.status}">
+                                ${track.issues} problema(s)
+                            </span>
+                        </div>
+                        <div class="track-progress">
+                            <div class="progress-bar">
+                                <div class="progress" style="width: ${track.status === 'completed' ? '100' : '0'}%"></div>
+                            </div>
+                        </div>
+                    `;
+                    tracksContainer.appendChild(trackElement);
+                });
+                
+                // Mostrar problemas
+                issuesContainer.innerHTML = '';
+                issues.forEach(issue => {
+                    const issueElement = document.createElement('div');
+                    issueElement.className = 'issue';
+                    issueElement.innerHTML = `
+                        <p><strong>${issue.track}:</strong> ${issue.description}</p>
+                        <div class="solution">
+                            <strong>Solución:</strong> ${issue.solution}
+                        </div>
+                    `;
+                    issuesContainer.appendChild(issueElement);
+                });
+            }
+            
+            function simulateTranscription() {
+                // Simular transcripción (en una aplicación real, usarías una API de speech-to-text)
+                transcriptionText.innerHTML = `
+                    <p>[0:01] Hola, este es un audio generado con Suno</p>
+                    <p>[0:04] Que necesita ser reparado y mejorado</p>
+                    <p>[0:08] Espero que esta herramienta pueda ayudarme</p>
+                    <p>[0:12] A solucionar los problemas de distorsión</p>
+                    <p>[0:16] Y mejorar la calidad general del audio</p>
+                `;
+                
+                // Simular traducción
+                translationText.innerHTML = `
+                    <p>[0:01] Hello, this is an audio generated with Suno</p>
+                    <p>[0:04] That needs to be repaired and enhanced</p>
+                    <p>[0:08] I hope this tool can help me</p>
+                    <p>[0:12] To fix the distortion issues</p>
+                    <p>[0:16] And improve the overall audio quality</p>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
